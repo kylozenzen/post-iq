@@ -316,7 +316,7 @@ function renderCalendarView() {
     // lines up across its week row.
     const rowKey = new Date(start); rowKey.setDate(start.getDate() + i - (i % 7));
     const campaignBands = window.PostIQCampaigns?.cellHtml?.(key, { rowStart: i % 7 === 0, rowEnd: i % 7 === 6, rowKey: fmtDate(rowKey) }) || '';
-    let html = `<div class="day-header"><div class="day-num">${d.getDate()}</div><button type="button" class="day-add-note-btn" data-add-note-date="${key}" aria-label="Add plan for ${safeText(formatDateWithYear(d))}">+</button></div>${campaignBands}${window.PostIQHolidays?.cellHtml?.(key) || ''}`;
+    let html = `<div class="day-header"><div class="day-num">${d.getDate()}</div>${window.PostIQOccasions?.sparkHtml?.(key) || ''}<button type="button" class="day-add-note-btn" data-add-note-date="${key}" aria-label="Add plan for ${safeText(formatDateWithYear(d))}">+</button></div>${campaignBands}${window.PostIQHolidays?.cellHtml?.(key) || ''}`;
     const MAX_VISIBLE = 3;
     const pills = [
       ...dayPosts.map(p => calendarPostPillHtml(p, 'data-post-detail', key, 60)),
@@ -382,6 +382,7 @@ function renderWeekView() {
     let html = `<div class="cal-week-day-title"><span class="cal-week-day-name">${d.toLocaleDateString(undefined,{ weekday:'short'})}</span><div class="cal-week-day-title-right"><strong class="cal-week-day-date">${d.toLocaleDateString(undefined,{ month:'short', day:'numeric'})}</strong><button type="button" class="day-add-note-btn" data-add-note-date="${key}" aria-label="Add plan for ${safeText(formatDateWithYear(d))}">+</button></div></div><div class="cal-week-day-summary">${dayPosts.length ? plannerDaySummary(dayPosts) : ''}${dayNotes.length ? ` · ${dayNotes.length} note${dayNotes.length === 1 ? '' : 's'}` : ''}</div>`;
     html += window.PostIQCampaigns?.cellHtml?.(key, { rowStart: i === 0, rowEnd: i === 6, rowKey: fmtDate(start) }) || '';
     html += window.PostIQHolidays?.cellHtml?.(key) || '';
+    html += window.PostIQOccasions?.lineHtml?.(key) || '';
 
     dayPosts.forEach(p => { html += calendarPostPillHtml(p, 'data-week-post', key, 160); });
     dayNotes.forEach(note => { const meta = getNoteTypeMeta(note); html += `<button type="button" class="${calendarNoteClass(note)}" draggable="true" data-week-note="${safeText(note.id)}" style="${notePillStyle(meta)}">${calendarNoteCopy(note,70)}</button>`; });
@@ -753,7 +754,7 @@ function renderAgenda() {
     const notes=isContentCalendarMode()?[]:calendarFilterNotes(getNotesForDate(key));
     const targets=isContentCalendarMode()?contentCalendarEntries().filter(entry=>entry.date===key):calendarTargetsForDate(key);
     const day=document.createElement('section');day.className='calendar-agenda-day';
-    day.innerHTML=`<div class="calendar-agenda-heading"><strong>${safeText(date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</strong><button type="button" class="btn sm ghost" data-agenda-add aria-label="Add a plan for ${key}">+ Add</button></div>${window.PostIQHolidays?.cellHtml?.(key) || ''}`
+    day.innerHTML=`<div class="calendar-agenda-heading"><strong>${safeText(date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</strong><button type="button" class="btn sm ghost" data-agenda-add aria-label="Add a plan for ${key}">+ Add</button></div>${window.PostIQHolidays?.cellHtml?.(key) || ''}${window.PostIQOccasions?.lineHtml?.(key) || ''}`
       +posts.map(p=>calendarPostPillHtml(p,'data-agenda-post',key,180)).join('')
       +notes.map(n=>`<button type="button" class="${calendarNoteClass(n)}" data-agenda-note="${safeText(n.id)}" style="${notePillStyle(getNoteTypeMeta(n))}">${calendarNoteCopy(n)}</button>`).join('')
       +targets.map(contentCalendarPill).join('')
@@ -1018,6 +1019,8 @@ function openCalendarDayDetails(date) {
   if (coverageHtml) sections.push(coverageHtml);
   const campHtml = window.PostIQCampaigns?.detailHtml?.(key);
   if (campHtml) sections.push(campHtml);
+  const ideasHtml = window.PostIQOccasions?.detailHtml?.(key);
+  if (ideasHtml) sections.push(ideasHtml);
   if (posts.length) sections.push(`<div style="margin-bottom:16px;"><div class="post-detail-label">${posts.length} post${posts.length > 1 ? 's' : ''}</div>${postDetailCardsHtml(posts, { editable: true })}</div>`);
   if (notes.length) sections.push(`<div style="margin-bottom:16px;"><div class="post-detail-label">${notes.length} Planning note${notes.length > 1 ? 's' : ''}</div>${editableNoteCardsHtml(notes)}</div>`);
   if (!posts.length && !notes.length && !campHtml) sections.push('<div class="empty-state day-empty-state"><div class="empty-title">No plans yet</div><div class="empty-desc">Start with a note or draft. Nothing is scheduled until you choose to send it to Buffer.</div><button class="btn sm primary" type="button" onclick="window.activateView?.(\'composerView\', \'empty_calendar\')">Write your first post</button></div>');
@@ -1025,6 +1028,7 @@ function openCalendarDayDetails(date) {
   bodyEl.innerHTML = sections.join('');
   bindPostDetailCopy(bodyEl);
   bindContentCalendar(bodyEl);
+  window.PostIQOccasions?.bindDetail?.(bodyEl, key);
   bodyEl.querySelector('[data-start-draft]')?.addEventListener('click',()=>window.CalendarExperience.compose(key));
   bodyEl.querySelector('[data-plan-campaign]')?.addEventListener('click',()=>{ closeModal('sharedDayModal'); window.PostIQCampaigns?.open(null, key); });
   bodyEl.querySelectorAll('[data-cov-add]').forEach(btn => btn.addEventListener('click', () => {

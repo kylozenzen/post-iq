@@ -1,4 +1,4 @@
-const CACHE = 'postiq-v40-editorial-default';
+const CACHE = 'postiq-v41-editorial-default';
 // Precache list mirrors the assets app.html loads (scripts/check-project.js verifies it).
 const SHELL = [
   '/',
@@ -21,6 +21,7 @@ const SHELL = [
   '/css/app/planning-tools.css',
   '/css/app/tour.css',
   '/css/app/calm-calendar.css',
+  '/css/app/occasions.css',
   '/css/app/celebrate.css',
   '/css/app/power-layer.css',
   '/js/features/platform-guidance.js',
@@ -58,6 +59,8 @@ const SHELL = [
   '/js/library.js',
   '/js/features/tour.js',
   '/js/features/holidays.js',
+  '/js/features/template-pack.js',
+  '/js/features/occasions.js',
   '/js/features/quick-add.js',
   '/js/features/calendar-drag.js',
   '/js/features/today.js',
