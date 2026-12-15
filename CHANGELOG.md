@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- **Template ideas for the day.** Days with an occasion get a matching post template: holidays (Thanksgiving, Labor Day, Christmas, Halloween), New Year's Day, the last day of the year, a new season, halfway through the year, the start and end of a month, a campaign's launch and last day, a newsletter's send day, and your first day back after three or more days off. Upcoming empty days in the next two weeks get a quiet ✦; busy days stay clean. The day drawer lists the ideas, turns each template's blanks into fields with a live preview, and sends the result to Compose for that day. Prompt-style templates are pinned above an empty draft instead. "Not for me" hides an occasion; the calendar's ⋯ menu brings hidden ones back.
+- **Offline Buffer template pack** (`js/features/template-pack.js`): 21 of Buffer's public post templates, stored offline with Buffer's permission and credited "Template by Buffer" wherever they appear. Bumped the offline cache to `postiq-v41-editorial-default`.
+
 ### Changed
 
 - **Campaign and newsletter bands run across the top of the days.** Each range is now one full-width strip right under the day header, edge to edge in every cell it covers, instead of inset pills on the first and last day. The first and last day stay solid and labelled (name and stage count, then Sends or Ends), the days between are a slightly stronger tint, and the week view gets a taller band that sits on the header line.
